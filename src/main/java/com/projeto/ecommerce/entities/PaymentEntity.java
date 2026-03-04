@@ -15,4 +15,5 @@ public class PaymentEntity {
     @OneToOne
     @JoinColumn(name="order_id")
     private OrderEntity order;
+
 }

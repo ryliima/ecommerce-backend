@@ -2,9 +2,14 @@ package com.projeto.ecommerce.entities;
 
 import com.projeto.ecommerce.enums.StatusDoPedido;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.UUID;
+
+@Getter
+@Setter
 
 @Entity
 public class OrderEntity {
@@ -21,4 +26,7 @@ public class OrderEntity {
 
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
     private PaymentEntity payment;
+
+    public void setPayment(paymentEntity paymentEntity) {
+    }
 }
