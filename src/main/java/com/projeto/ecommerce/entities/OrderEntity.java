@@ -27,6 +27,6 @@ public class OrderEntity {
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
     private PaymentEntity payment;
 
-    public void setPayment(paymentEntity paymentEntity) {
+    public void setPayment(PaymentEntity paymentEntity) {
     }
 }
