@@ -24,4 +24,3 @@ public class CategoryEntity {
     @ManyToMany(mappedBy = "categories")
     private Set<ProductEntity> products = new HashSet<>();
 }
-

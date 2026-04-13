@@ -1,37 +1,58 @@
 package com.projeto.ecommerce.controllers;
 
-import com.projeto.ecommerce.requests.ProductRequestDTO;
-import com.projeto.ecommerce.responses.ProductResponseDTO;
-import com.projeto.ecommerce.services.ProductService;
-import jakarta.validation.Valid;
+import com.projeto.ecommerce.dto.ProductEntityDto;
+import com.projeto.ecommerce.entities.ProductEntity;
+import com.projeto.ecommerce.services.product.ProductService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
 @RestController
-@RequestMapping("products")
+@RequestMapping("/products")
 public class ProductController {
+
     private final ProductService productService;
 
-    public ProductController(ProductService productService){this.productService = productService;}
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
 
-    @PostMapping("/create")
-    public ResponseEntity<ProductResponseDTO> createProduct(@Valid @RequestBody ProductRequestDTO prodReq){
-        ProductResponseDTO prodRes =  productService.createProduct(prodReq);
-        return ResponseEntity.ok(prodRes);
+    @PostMapping
+    public ResponseEntity<ProductEntityDto> create(@RequestBody ProductEntityDto dto) {
+        return ResponseEntity.ok(productService.create(dto));
     }
-    @GetMapping("/show/id/{id}")
-    public ResponseEntity<ProductResponseDTO> showById(@PathVariable Long id){
-        ProductResponseDTO productDTO = productService.showProductById(id);
-        return ResponseEntity.ok(productDTO);
+
+    @GetMapping
+    public ResponseEntity<List<ProductEntity>> showAll() {
+        return ResponseEntity.ok(productService.showall());
     }
-    @PutMapping("/update/id/{id}")
-    public ResponseEntity<ProductResponseDTO> updateProduct(@Valid @PathVariable Long id, @RequestBody ProductRequestDTO prodReq){
-        ProductResponseDTO updatedProduct = productService.updateProduct(id, prodReq);
-        return ResponseEntity.ok(updatedProduct);
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductEntityDto> showOne(@PathVariable UUID id) {
+
+        Optional<ProductEntityDto> product = productService.showone(id);
+        if (product.isPresent()) {
+            return ResponseEntity.ok(product.get());
+
+            Optional<ProductEntityDto> found = productService.showone(id);
+            if (found.isPresent()) {
+                return ResponseEntity.ok(found.get());
+
+            }
+            return ResponseEntity.notFound().build();
+        }
+
+        @PutMapping("/{id}")
+        public ResponseEntity<ProductEntityDto> update(@PathVariable UUID id, @RequestBody ProductEntityDto dto) {
+            return ResponseEntity.ok(productService.update(id, dto));
+        }
+
+        @DeleteMapping("/{id}")
+        public ResponseEntity<Void> delete(@PathVariable UUID id) {
+            productService.delete(id);
+            return ResponseEntity.noContent().build();
+        }
     }
-    @DeleteMapping("/delete/id/{id}")
-    public ResponseEntity<String> deleteProduct(@PathVariable Long id){
-        productService.deleteProduct(id);
-        return ResponseEntity.ok("produto deletado com sucesso!");
-    }
-}

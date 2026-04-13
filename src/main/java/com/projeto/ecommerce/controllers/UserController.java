@@ -1,39 +1,56 @@
 package com.projeto.ecommerce.controllers;
 
-import com.projeto.ecommerce.requests.UserRequestDTO;
-import com.projeto.ecommerce.responses.UserResponseDTO;
-import com.projeto.ecommerce.services.UserService;
-import jakarta.validation.Valid;
+import com.projeto.ecommerce.dto.UserEntityDto;
+import com.projeto.ecommerce.entities.UserEntity;
+import com.projeto.ecommerce.services.user.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
 @RestController
-@RequestMapping("user")
+@RequestMapping("/users")
+@RequiredArgsConstructor
 public class UserController {
+
     private final UserService userService;
 
-    public UserController(UserService userService){
-        this.userService = userService;
+    @PostMapping("/user")
+    public ResponseEntity<UserEntityDto> create(@RequestBody UserEntityDto dto) {
+        return ResponseEntity.ok(userService.create(dto));
     }
 
-    @PostMapping("create")
-    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO userReq){
-        UserResponseDTO userRes = userService.createUser(userReq);
-        return ResponseEntity.ok(userRes);
+    @GetMapping("/admin")
+    public ResponseEntity<List<UserEntity>> showAll() {
+        return ResponseEntity.ok(userService.showall());
     }
-    @GetMapping("/show/{id}")
-    public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
-        UserResponseDTO response = userService.getUserById(id);
-        return ResponseEntity.ok(response);
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UserEntityDto> showOne(@PathVariable UUID id) {
+
+        Optional<UserEntityDto> user = userService.showone(id);
+        if (user.isPresent()) {
+            return ResponseEntity.ok(user.get());
+
+            Optional<UserEntityDto> found = userService.showone(id);
+            if (found.isPresent()) {
+                return ResponseEntity.ok(found.get());
+
+            }
+            return ResponseEntity.notFound().build();
+        }
+
+        @PutMapping("/{id}")
+        public ResponseEntity<UserEntityDto> update(@PathVariable UUID id, @RequestBody UserEntityDto dto) {
+            return ResponseEntity.ok(userService.update(id, dto));
+        }
+
+        @DeleteMapping("/{id}")
+        public ResponseEntity<Void> delete(@PathVariable UUID id) {
+            userService.delete(id);
+            return ResponseEntity.noContent().build();
+        }
     }
-    @PutMapping("/update/id/{id}")
-    public ResponseEntity <UserResponseDTO> updateUserById(@PathVariable Long id, @RequestBody UserRequestDTO userReq){
-        UserResponseDTO updatedUser = userService.updateUserById(id, userReq);
-        return ResponseEntity.ok(updatedUser);
-    }
-    @DeleteMapping("/delete/id/{id}")
-    public ResponseEntity<String> deleteUserById(@PathVariable Long id){
-        userService.deleteUserById(id);
-        return ResponseEntity.ok("usuário deletado com sucesso!");
-    }
-}
